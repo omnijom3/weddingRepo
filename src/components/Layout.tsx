@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import FloralBorder from './FloralBorder';
+import { useRememberedHouseholdCode } from '../lib/households';
 
 const navItems = [
   { to: '/', label: 'Home', end: true },
@@ -11,6 +12,8 @@ const navItems = [
 ];
 
 export default function Layout({ children }: { children: ReactNode }) {
+  const code = useRememberedHouseholdCode();
+
   return (
     <div className="site">
       <FloralBorder />
@@ -19,20 +22,22 @@ export default function Layout({ children }: { children: ReactNode }) {
           <Link to="/" className="site-brand">
             Rosie & Joe
           </Link>
-          <div className="site-links">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  isActive ? 'site-link site-link--active' : 'site-link'
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </div>
+          {code && (
+            <div className="site-links">
+              {navItems.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    isActive ? 'site-link site-link--active' : 'site-link'
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </div>
+          )}
         </div>
       </nav>
       <main className="site-main">{children}</main>

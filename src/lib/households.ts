@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { client } from './amplifyClient';
 import type { ProgressStep } from '../data/progress';
 
@@ -24,13 +25,27 @@ export type RsvpAnswer = {
 const DEMO_CODE = 'demo';
 const DEMO_RSVPS_KEY = 'demo-rsvps';
 const REMEMBERED_CODE_KEY = 'household-code';
+const INVITE_CODE_CHANGED_EVENT = 'invite-code-changed';
 
 export function rememberHouseholdCode(code: string): void {
   sessionStorage.setItem(REMEMBERED_CODE_KEY, code);
+  window.dispatchEvent(new Event(INVITE_CODE_CHANGED_EVENT));
 }
 
 export function rememberedHouseholdCode(): string | null {
   return sessionStorage.getItem(REMEMBERED_CODE_KEY);
+}
+
+export function useRememberedHouseholdCode(): string | null {
+  const [code, setCode] = useState<string | null>(() => rememberedHouseholdCode());
+
+  useEffect(() => {
+    const update = () => setCode(rememberedHouseholdCode());
+    window.addEventListener(INVITE_CODE_CHANGED_EVENT, update);
+    return () => window.removeEventListener(INVITE_CODE_CHANGED_EVENT, update);
+  }, []);
+
+  return code;
 }
 
 export async function findHousehold(code: string): Promise<Household | null> {

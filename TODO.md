@@ -1,12 +1,12 @@
 # Wedding site: remaining work
 
-Status as of 2026-11-15. Branch: `feature/JOE-0212`.
+Status as of 2026-11-28. Branch: `main`.
 
 ## Blocking: guest list
 
 - [ ] Create `guests.csv` in the project root (copy `guests.example.csv`, replace with real households).
 - [ ] Check `household_id` values are unique and will not change once invites are generated.
-- [ ] Run the invite generator: `INVITE_BASE_URL=https://<site> npx tsx scripts/generate-invites.ts`
+- [ ] Run the invite generator: `npx tsx scripts/generate-invites.ts` (base URL is now hardcoded to `https://rosieandjoewedding.com` in the script).
 - [ ] Check `invites/invites.csv` and print or send the QR codes/links.
 - [ ] Keep `invites/codes.json` safe. Losing it changes every printed link.
 
@@ -14,10 +14,10 @@ Status as of 2026-11-15. Branch: `feature/JOE-0212`.
 
 ## Backend (AWS, Amplify Gen 2)
 
-- [ ] Get the right AWS account active on this machine. The local Amplify is not attached to it yet.
-- [ ] Generate a real `amplify_outputs.json` by deploying the backend. The current file is a `{}` placeholder and is gitignored.
-- [ ] Create the admin Cognito user (in the `admins` group).
-- [ ] Create the seeder Cognito user (in the `seeder` group).
+- [x] Get the right AWS account active on this machine (account `948004918191`, region `eu-west-1`).
+- [x] Regenerate `amplify_outputs.json` by deploying the backend (sandbox deploy on 2026-11-28 applied the `admins`/`seeder` groups and admin-only sign-up).
+- [x] Create the admin Cognito user (in the `admins` group): `omnijom@gmail.com`.
+- [x] Create the seeder Cognito user (in the `seeder` group): `josephomeara@hotmail.com`.
 - [ ] Run the seed: `SEEDER_EMAIL=... SEEDER_PASSWORD=... GUESTS_CSV=guests.csv npx tsx scripts/seed-households.ts`
 - [ ] Test admin login, household list, RSVP view and CSV export against the real backend.
 - [ ] Test the guest flow end to end on a real invite link: intro, envelope, RSVP, progress steps.
@@ -45,9 +45,19 @@ Requested: until the flag is removed, anyone visiting `/rsvp` sees a simple form
 - [ ] Decide how emails are sent later (e.g. SES) and who owns that. Sending is out of scope for now.
 - [x] Tests for the flag, validation and submission.
 
+## Feature: homepage access gate
+
+Requested: the base homepage should require access, so guests only get in via their QR/invite link unless they are the admin.
+
+- [x] `AccessGate` component: invite-code entry form plus an "Admin sign in" link to `/admin`.
+- [x] `RequireInvite` wrapper gating `/`, `/schedule`, `/rsvp`, `/travel`, `/faq`; `/i/:code` and `/admin` stay public.
+- [x] `/` redirects to `/i/<remembered code>` when an invite is remembered, otherwise shows the gate.
+- [x] Hide guest nav links in `Layout` until an invite code is remembered (`useRememberedHouseholdCode` hook).
+- [x] Tests for the gate and the wrapper (`AccessGate.test.tsx`, `RequireInvite.test.tsx`).
+
 ## Code state
 
-- [ ] **Uncommitted work:** the Replay intro button (`src/pages/Home.tsx`, `src/pages/Invite.tsx`, `src/pages/Invite.test.tsx`), the dev-only `/i/demo` replay (`src/pages/Invite.tsx`), and the name whitespace cleanup (`scripts/generate-invites.ts` and its test). Commit once checked.
+- [ ] **Uncommitted work:** the Replay intro button (`src/pages/Home.tsx`, `src/pages/Invite.tsx`, `src/pages/Invite.test.tsx`), the dev-only `/i/demo` replay (`src/pages/Invite.tsx`), the name whitespace cleanup (`scripts/generate-invites.ts` and its test), and the homepage access gate (`src/components/AccessGate.tsx`, `src/components/RequireInvite.tsx`, `src/App.tsx`, `src/components/Layout.tsx`, `src/lib/households.ts`, plus new tests). Commit once checked.
 - [ ] Browser-check the photo pass on `/rsvp` for Rosie, Joe and Both.
 - [ ] Browser-check the Replay intro button on a real invite.
 - [ ] Check the Travel and FAQ pages with the cream panel, including narrow mobile widths.
@@ -62,7 +72,7 @@ Requested: until the flag is removed, anyone visiting `/rsvp` sees a simple form
 ## Security and privacy
 
 - [ ] Invite codes are the only protection for each household's data. Anyone with a code can read that household and write RSVPs for it. Accept this or add a stronger check before go-live.
-- [ ] The GitHub repo is **public**. Guest CSVs, `invites/`, and `amplify_outputs.json` must stay out of git. They are gitignored; re-check before each push.
+- [ ] The GitHub repo is **public**. Guest CSVs, `invites/`, `amplify_outputs.json`, and `cognito-users.txt` must stay out of git. They are gitignored; re-check before each push.
 - [ ] Notifications data (emails and phone numbers) is personal data. Decide retention and who can export it.
 
 ## Cleanup
@@ -72,9 +82,10 @@ Requested: until the flag is removed, anyone visiting `/rsvp` sees a simple form
 
 ## Done (for reference)
 
+- Homepage access gate: invite-code entry, admin link, guest routes gated, nav hidden without an invite.
 - Admin area: read-only login, household list, progress tracking, RSVP view, CSV export.
 - Progress model recorded at invite opened, intro complete, envelope opened, and RSVP submitted.
 - Seed script and invite generator.
 - Schedule readability, active nav state, RSVP nav link matches others.
 - Photo pass uses Rosie, Joe and Both cutouts.
-- Pushed to GitHub: commit `3f1b47a` on `feature/JOE-0212`.
+- Pushed to GitHub: commit `3f1b47a` on `feature/JOE-0212` (now merged to `main`).

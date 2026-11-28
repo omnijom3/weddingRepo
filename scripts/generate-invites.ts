@@ -101,7 +101,7 @@ export function inviteUrl(baseUrl: string, code: string): string {
 }
 
 async function main() {
-  const baseUrl = process.env.INVITE_BASE_URL;
+  const baseUrl = "https://rosieandjoewedding.com";
   if (!baseUrl) throw new Error('Set INVITE_BASE_URL, e.g. https://example.com');
 
   const root = resolve('.');

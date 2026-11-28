@@ -150,3 +150,6 @@ sample/
 # invite generator (real guest names and printed codes)
 guests.csv
 invites/
+
+# local Cognito user credentials (email + generated password) - never commit
+cognito-users.txt
