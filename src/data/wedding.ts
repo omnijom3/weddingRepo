@@ -37,7 +37,13 @@ export const faqs = [
 ] as const;
 
 export const mealOptions = [
-  { value: 'Beef', label: '12 Hour Braised Featherblade Steak' },
-  { value: 'Chicken', label: 'Roast Breast of Chicken' },
+  {
+    value: 'Beef',
+    label: '12 Hour Braised Beef Steak, Mash Potato, Braising Juices',
+  },
+  {
+    value: 'Chicken',
+    label: 'Thyme Roast Chicken Breast, Fondant Potatoes, Wild Mushroom Sauce',
+  },
   { value: 'Vegetarian', label: 'Vegetarian Option' },
 ] as const;

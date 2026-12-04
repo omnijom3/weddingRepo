@@ -45,6 +45,7 @@ Requested: until the flag is removed, anyone visiting `/rsvp` sees a simple form
 - [x] Add a CSV export for the notifications list in the admin page.
 - [ ] Decide how emails are sent later (e.g. SES) and who owns that. Sending is out of scope for now.
 - [x] Tests for the flag, validation and submission.
+- [x] Enable the RSVP in production: `VITE_RSVP_ENABLED=true` in `amplify.yml`, with validation mode off.
 
 ## Feature: homepage access gate
 
@@ -78,9 +79,9 @@ Requested: the base homepage should require access, so guests only get in via th
 - [x] Regenerate all invite codes fresh and regenerate the QR PNG/SVG files.
 - [x] Add `invites/qr-sheets.html`: A4 pages, max 15 QR codes per page, labelled by `household_id`.
 - [x] Add `VITE_VALIDATION_MODE`: no progress tracking, no RSVP/plus-one/notification writes, no persisted invite state, no intro.
-- [ ] Set `VITE_VALIDATION_MODE=true` in Amplify and redeploy for validation.
+- [x] Set `VITE_VALIDATION_MODE=true` in Amplify and redeploy for validation.
 - [ ] Print the QR sheets and scan each one; confirm the validation banner shows the matching household and nothing is written.
-- [ ] Unset `VITE_VALIDATION_MODE` and redeploy after verification.
+- [x] Unset `VITE_VALIDATION_MODE` and redeploy before opening the RSVP.
 
 ## Test suite
 

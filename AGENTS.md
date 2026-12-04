@@ -35,7 +35,7 @@ Wedding RSVP site: React 19 + Vite + TypeScript SPA with an AWS Amplify Gen 2 ba
 
 - **Public repo.** `guests.csv`, `invites/`, and `amplify_outputs*` contain private data and are gitignored. Never force-add them.
 - **Demo mode** (dev only): invite code `demo` (`/i/demo`) bypasses Amplify and uses `src/data/demoHousehold.ts` + localStorage. Guarded by `import.meta.env.DEV`.
-- **RSVP feature flag**: `VITE_RSVP_ENABLED` (in `src/lib/featureFlags.ts`); when unset, `/rsvp` renders `NotificationSignupForm` instead of the RSVP. Prod builds force it off via `amplify.yml`.
+- **RSVP feature flag**: `VITE_RSVP_ENABLED` (in `src/lib/featureFlags.ts`); when unset, `/rsvp` renders `NotificationSignupForm` instead of the RSVP. Prod builds force it on via `amplify.yml`.
 - **Notification dedupe**: notification sign-ups are keyed by `signupKey` (`email:<lowercased email>`, or a random key for phone-only) so repeat email sign-ups are ignored.
 - **RSVP write lock**: `saveRsvps` refuses writes in production when `VITE_RSVP_ENABLED` is off, and applies a short client-side cooldown per household.
 - **Validation mode**: set `VITE_VALIDATION_MODE=true` at build time to verify printed QR codes safely. It skips progress tracking, refuses RSVP/plus-one/notification writes, keeps the remembered household code in memory only (no `sessionStorage`), and skips the intro. Unset it and redeploy after verification.
