@@ -28,13 +28,15 @@ Wedding RSVP site: React 19 + Vite + TypeScript SPA with an AWS Amplify Gen 2 ba
 ## Invite pipeline (order matters)
 
 1. Create `guests.csv` from `guests.example.csv` (columns: `household_id`, `greeting_name`, `side`, `guests` (semicolon-separated), optional `has_plus_one`).
-2. `npx tsx scripts/generate-invites.ts` — writes `invites/codes.json`, `invites/invites.csv`, QR images. Codes are stable across re-runs (reads existing `codes.json`).
+2. `npx tsx scripts/generate-invites.ts` — writes `invites/codes.json`, `invites/invites.csv`, QR images and `invites/qr-sheets.html` (A4, 15 codes per page, labelled by `household_id`). Codes are stable across re-runs (reads existing `codes.json`); add `--fresh` to generate all-new codes (backs up the old `codes.json` and clears stale QR files). All-new codes require reseeding the backend.
 3. `SEEDER_EMAIL=... SEEDER_PASSWORD=... GUESTS_CSV=guests.csv npx tsx scripts/seed-households.ts` — upserts households into the backend (requires a Cognito user in the `seeder` group and a valid `amplify_outputs.json`).
 
 ## Gotchas
 
 - **Public repo.** `guests.csv`, `invites/`, and `amplify_outputs*` contain private data and are gitignored. Never force-add them.
 - **Demo mode** (dev only): invite code `demo` (`/i/demo`) bypasses Amplify and uses `src/data/demoHousehold.ts` + localStorage. Guarded by `import.meta.env.DEV`.
-- **RSVP feature flag**: `VITE_RSVP_ENABLED` (in `src/lib/featureFlags.ts`); when unset, `/rsvp` renders `NotificationSignupForm` instead of the RSVP.
-- **`vitest run` hangs** after all tests pass (open handle/timer). Files pass individually; run `npx vitest run <file>` or a group for a clean signal. See TODO.md.
+- **RSVP feature flag**: `VITE_RSVP_ENABLED` (in `src/lib/featureFlags.ts`); when unset, `/rsvp` renders `NotificationSignupForm` instead of the RSVP. Prod builds force it off via `amplify.yml`.
+- **Notification dedupe**: notification sign-ups are keyed by `signupKey` (`email:<lowercased email>`, or a random key for phone-only) so repeat email sign-ups are ignored.
+- **RSVP write lock**: `saveRsvps` refuses writes in production when `VITE_RSVP_ENABLED` is off, and applies a short client-side cooldown per household.
+- **Validation mode**: set `VITE_VALIDATION_MODE=true` at build time to verify printed QR codes safely. It skips progress tracking, refuses RSVP/plus-one/notification writes, keeps the remembered household code in memory only (no `sessionStorage`), and skips the intro. Unset it and redeploy after verification.
 - Housekeeping backlog (backend attach, Cognito users, email sending decision, etc.) is tracked in `TODO.md`; check it before assuming something is unfinished.

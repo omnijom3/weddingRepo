@@ -126,30 +126,6 @@ describe('RSVP form', () => {
     );
   });
 
-  it('plays a photo pass when a side is chosen', async () => {
-    const user = userEvent.setup();
-    const { container } = renderRSVP();
-
-    await enterCode(user);
-    expect(container.querySelector('.photo-animation')).not.toBeInTheDocument();
-
-    await user.click(screen.getByLabelText("Rosie's"));
-
-    expect(container.querySelector('.photo-animation--rosie')).toBeInTheDocument();
-  });
-
-  it('never plays the both photo unless Both is chosen', async () => {
-    const user = userEvent.setup();
-    const { container } = renderRSVP();
-
-    await enterCode(user);
-    await user.click(screen.getByLabelText("Joe's"));
-    expect(container.querySelector('.photo-animation--both')).not.toBeInTheDocument();
-
-    await user.selectOptions(screen.getAllByLabelText(/meal selection/i)[0], 'Vegetarian');
-    expect(container.querySelector('.photo-animation--both')).not.toBeInTheDocument();
-  });
-
   it('asks for a plus one name before submitting when a plus one is chosen', async () => {
     householdGet.mockResolvedValue({
       data: { ...household, plusOneAllowed: true },

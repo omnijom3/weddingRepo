@@ -304,3 +304,125 @@ body {
   color: var(--text-body);
   line-height: 1.6;
 }
+
+.admin-card {
+  max-width: 1000px;
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.admin-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background-color: var(--bg-cream);
+  text-align: center;
+}
+
+.admin-stat-value {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: var(--color-rose);
+  font-weight: bold;
+}
+
+.admin-stat-label {
+  font-size: 0.8rem;
+  color: var(--text-body);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.admin-meals {
+  color: var(--text-body);
+  font-size: 0.9rem;
+  margin: 0 0 20px;
+}
+
+.admin-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.admin-filter-bar .form-input {
+  flex: 1 1 220px;
+}
+
+.admin-notice {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: var(--bg-cream);
+  border: 1px solid var(--color-gold);
+  color: var(--color-sage);
+  font-size: 0.9rem;
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.admin-table th {
+  color: var(--text-main);
+  background-color: var(--bg-cream);
+}
+
+.admin-resend {
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.admin-empty {
+  color: var(--text-body);
+  font-style: italic;
+  padding: 16px 0;
+}
+
+.validation-banner {
+  background-color: var(--color-rose-dark);
+  color: #fff;
+  text-align: center;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  padding: 6px 12px;
+}
+
+.validation-banner--invite {
+  max-width: 640px;
+  margin: 0 auto 16px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  letter-spacing: normal;
+}

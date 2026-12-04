@@ -10,7 +10,7 @@ frontend:
   phases:
     build:
       commands:
-        - npm run build
+        - VITE_RSVP_ENABLED=false npm run build
   artifacts:
     baseDirectory: dist
     files:

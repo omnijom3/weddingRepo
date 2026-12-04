@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { assignCodes, inviteUrl, parseGuestsCsv } from './generate-invites';
+import {
+  assignCodes,
+  inviteUrl,
+  paginateInvites,
+  parseGuestsCsv,
+  renderQrSheetsHtml,
+} from './generate-invites';
 
 describe('parseGuestsCsv', () => {
   it('reads households and splits guests on semicolons', () => {
@@ -59,10 +65,13 @@ describe('assignCodes', () => {
   ];
 
   it('keeps existing codes so re-runs never change a printed invite', () => {
-    const first = assignCodes(rows, {}, () => 'code1');
-    const second = assignCodes(rows, first.codes, () => 'never-used');
+    const existing = { a: 'code1', b: 'code2' };
+    const result = assignCodes(rows, existing, () => {
+      throw new Error('should not generate a new code');
+    });
 
-    expect(second.invites.map((i) => i.householdCode)).toEqual(['code1', 'code1']);
+    expect(result.invites.map((i) => i.householdCode)).toEqual(['code1', 'code2']);
+    expect(result.codes).toEqual(existing);
   });
 
   it('gives each household a unique code', () => {
@@ -76,5 +85,42 @@ describe('assignCodes', () => {
 describe('inviteUrl', () => {
   it('joins the base URL and code without doubling slashes', () => {
     expect(inviteUrl('https://example.com/', 'abc')).toBe('https://example.com/i/abc');
+  });
+});
+
+describe('paginateInvites', () => {
+  it('puts at most 15 codes on each sheet page', () => {
+    const items = Array.from({ length: 31 }, (_, index) => index);
+
+    expect(paginateInvites(items).map((page) => page.length)).toEqual([15, 15, 1]);
+  });
+
+  it('allows a custom page size', () => {
+    expect(paginateInvites([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
+  });
+});
+
+describe('renderQrSheetsHtml', () => {
+  it('renders a labelled cell for each code and separates pages', () => {
+    const html = renderQrSheetsHtml([
+      [
+        { householdId: 'smith-01', svg: '<svg data-test="one"></svg>' },
+        { householdId: 'doe-01', svg: '<svg data-test="two"></svg>' },
+      ],
+      [{ householdId: 'kelly-01', svg: '<svg data-test="three"></svg>' }],
+    ]);
+
+    expect(html.match(/<section class="page">/g)).toHaveLength(2);
+    expect(html).toContain('<div class="label">smith-01</div>');
+    expect(html).toContain('<div class="label">doe-01</div>');
+    expect(html).toContain('<div class="label">kelly-01</div>');
+    expect(html).toContain('Page 1 of 2');
+    expect(html).toContain('Page 2 of 2');
+  });
+
+  it('escapes household IDs before placing them in the sheet', () => {
+    const html = renderQrSheetsHtml([[{ householdId: 'a<b>&"', svg: '<svg></svg>' }]]);
+
+    expect(html).toContain('<div class="label">a&lt;b&gt;&amp;&quot;</div>');
   });
 });

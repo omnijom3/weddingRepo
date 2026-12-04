@@ -149,6 +149,7 @@ amplifyconfiguration*
 sample/
 # invite generator (real guest names and printed codes)
 guests.csv
+old_guests.csv
 invites/
 
 # local Cognito user credentials (email + generated password) - never commit

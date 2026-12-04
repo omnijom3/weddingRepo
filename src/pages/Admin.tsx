@@ -3,16 +3,21 @@ import { fetchAuthSession, getCurrentUser, signIn, signOut } from 'aws-amplify/a
 import PageHeader from '../components/PageHeader';
 import { PROGRESS_STEPS } from '../data/progress';
 import {
+  filterHouseholds,
   householdsCsv,
+  inviteLink,
   notificationsCsv,
   rsvpsCsv,
   summariseHouseholds,
+  summariseTotals,
   type AdminHousehold,
   type AdminNotification,
   type AdminProgress,
   type AdminRsvp,
+  type HouseholdFilter,
 } from '../lib/admin';
 import { client } from '../lib/amplifyClient';
+import { parseGuestList } from '../lib/households';
 
 type Data = {
   households: AdminHousehold[];
@@ -51,7 +56,7 @@ async function fetchAll(): Promise<Data> {
       householdCode: h.householdCode,
       greetingName: h.greetingName,
       side: h.side ?? null,
-      guests: (h.guests ?? []) as AdminHousehold['guests'],
+      guests: parseGuestList(h.guests),
     })),
     rsvps: rsvps.map((r) => ({
       householdCode: r.householdCode,
@@ -95,6 +100,9 @@ export default function Admin() {
   const [loginError, setLoginError] = useState('');
   const [data, setData] = useState<Data | null>(null);
   const [loadError, setLoadError] = useState('');
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<HouseholdFilter>('all');
+  const [resendStatus, setResendStatus] = useState('');
 
   const refreshSession = async () => {
     try {
@@ -141,6 +149,40 @@ export default function Admin() {
     () => (data ? summariseHouseholds(data.households, data.rsvps, data.progress) : []),
     [data],
   );
+
+  const totals = useMemo(
+    () => (data ? summariseTotals(data.households, data.rsvps) : null),
+    [data],
+  );
+
+  const visibleSummaries = useMemo(
+    () => filterHouseholds(summaries, query, filter),
+    [summaries, query, filter],
+  );
+
+  const resendInvite = async (summary: (typeof summaries)[number]) => {
+    const link = inviteLink(summary.householdCode, window.location.origin);
+    const email = data?.notifications.find(
+      (notification) => notification.householdCode === summary.householdCode && notification.email,
+    )?.email;
+
+    if (email) {
+      const subject = encodeURIComponent('Your Rosie & Joe wedding invitation');
+      const body = encodeURIComponent(
+        `Hi ${summary.greetingName},\n\nHere is your invitation link:\n${link}\n\nWe can't wait to celebrate with you!\nRosie & Joe`,
+      );
+      window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+    } else {
+      try {
+        await navigator.clipboard.writeText(link);
+      } catch {
+        window.prompt('Invite link', link);
+      }
+    }
+
+    setResendStatus(summary.householdCode);
+    window.setTimeout(() => setResendStatus(''), 2500);
+  };
 
   if (signedIn === null) return null;
 
@@ -234,7 +276,76 @@ export default function Admin() {
         </button>
       </div>
 
-      <h2 className="page-title">Households ({summaries.length})</h2>
+      {totals && (
+        <div className="admin-stats">
+          <div className="admin-stat">
+            <span className="admin-stat-value">{totals.households}</span>
+            <span className="admin-stat-label">Households</span>
+          </div>
+          <div className="admin-stat">
+            <span className="admin-stat-value">
+              {totals.attending}/{totals.guests}
+            </span>
+            <span className="admin-stat-label">Attending</span>
+          </div>
+          <div className="admin-stat">
+            <span className="admin-stat-value">{totals.declined}</span>
+            <span className="admin-stat-label">Declined</span>
+          </div>
+          <div className="admin-stat">
+            <span className="admin-stat-value">{totals.awaiting}</span>
+            <span className="admin-stat-label">Awaiting RSVP</span>
+          </div>
+          <div className="admin-stat">
+            <span className="admin-stat-value">{totals.plusOnes}</span>
+            <span className="admin-stat-label">Plus-ones</span>
+          </div>
+          <div className="admin-stat">
+            <span className="admin-stat-value">{totals.dietary}</span>
+            <span className="admin-stat-label">Dietary notes</span>
+          </div>
+        </div>
+      )}
+
+      {totals && totals.meals.length > 0 && (
+        <p className="admin-meals">
+          <strong>Meals:</strong>{' '}
+          {totals.meals.map((meal) => `${meal.mealChoice} × ${meal.count}`).join(' · ')}
+        </p>
+      )}
+
+      <h2 className="page-title">Households ({visibleSummaries.length})</h2>
+
+      <div className="admin-filter-bar">
+        <input
+          type="search"
+          className="form-input"
+          placeholder="Search name, code or guest"
+          aria-label="Search households"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <select
+          className="form-input"
+          aria-label="Filter households"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value as HouseholdFilter)}
+        >
+          <option value="all">All households</option>
+          <option value="responded">Responded</option>
+          <option value="awaiting">Awaiting RSVP</option>
+          <option value="rosie">Rosie&apos;s side</option>
+          <option value="joe">Joe&apos;s side</option>
+          <option value="both">Both</option>
+        </select>
+      </div>
+
+      {resendStatus && (
+        <p className="admin-notice" role="status">
+          Invite ready for {summaries.find((s) => s.householdCode === resendStatus)?.greetingName}.
+        </p>
+      )}
+
       <div className="admin-table-wrap">
         <table className="admin-table">
           <thead>
@@ -247,10 +358,11 @@ export default function Admin() {
                 <th key={step.key}>{step.label}</th>
               ))}
               <th>Progress</th>
+              <th>Invite</th>
             </tr>
           </thead>
           <tbody>
-            {summaries.map((summary) => (
+            {visibleSummaries.map((summary) => (
               <tr key={summary.householdCode}>
                 <td>{summary.greetingName}</td>
                 <td>{summary.side ?? ''}</td>
@@ -262,10 +374,23 @@ export default function Admin() {
                 <td>
                   {summary.completedCount}/{summary.totalSteps}
                 </td>
+                <td>
+                  <button
+                    type="button"
+                    className="btn btn-outline admin-resend"
+                    onClick={() => void resendInvite(summary)}
+                    title="Email the invite if we have an email, otherwise copy the link"
+                  >
+                    {resendStatus === summary.householdCode ? 'Ready' : 'Resend invite'}
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
+        {visibleSummaries.length === 0 && (
+          <p className="admin-empty">No households match your search.</p>
+        )}
       </div>
     </div>
   );

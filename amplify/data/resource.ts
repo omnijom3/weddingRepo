@@ -44,13 +44,15 @@ const schema = a.schema({
     ]),
   NotificationSignup: a
     .model({
+      signupKey: a.string().required(),
       householdCode: a.string().required(),
       email: a.string(),
       phone: a.string(),
       createdAt: a.string().required(),
     })
+    .identifier(['signupKey'])
     .authorization((allow) => [
-      allow.guest().to(['create']),
+      allow.guest().to(['create', 'get']),
       allow.groups(['admins']).to(['read']),
     ]),
 });

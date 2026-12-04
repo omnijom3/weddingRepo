@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import PageHeader from '../components/PageHeader';
-import PhotoAnimation from '../components/PhotoAnimation';
-import type { PhotoVariant } from '../data/animations';
 import { mealOptions, wedding } from '../data/wedding';
 import {
   addPlusOneToHousehold,
@@ -42,10 +40,6 @@ export default function RSVP() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-
-  const [photo, setPhoto] = useState<{ id: number; variant: PhotoVariant } | null>(null);
-  const triggerPhoto = (variant: PhotoVariant) => setPhoto({ id: Date.now(), variant });
-  const clearPhoto = useCallback(() => setPhoto(null), []);
 
   useEffect(() => {
     const remembered = rememberedHouseholdCode();
@@ -137,7 +131,6 @@ export default function RSVP() {
       await saveRsvps(household.householdCode, side, answers);
       void recordProgress(household.householdCode, 'rsvp-submitted');
       setIsSubmitted(true);
-      triggerPhoto(side);
     } catch (err: unknown) {
       console.error('Error submitting RSVP:', err);
       setErrorMessage('Something went wrong submitting your RSVP. Please try again.');
@@ -176,7 +169,6 @@ export default function RSVP() {
 
   return (
     <div className="card rsvp-card">
-      {photo && <PhotoAnimation key={photo.id} variant={photo.variant} onDone={clearPhoto} />}
       <PageHeader title="RSVP" />
       <p className="rsvp-deadline">Please respond by {wedding.rsvpDeadline}</p>
 
@@ -191,33 +183,6 @@ export default function RSVP() {
       ) : (
         <form onSubmit={handleSubmit} className="form-stack">
           {errorMessage && <div className="form-error">{errorMessage}</div>}
-
-          <fieldset className="form-field">
-            <legend className="form-label">Whose guest are you? *</legend>
-            <div className="radio-group">
-              {(
-                [
-                  ['rosie', "Rosie's"],
-                  ['joe', "Joe's"],
-                  ['both', 'Both'],
-                ] as const
-              ).map(([value, label]) => (
-                <label key={value} className="radio-option">
-                  <input
-                    type="radio"
-                    name="side"
-                    value={value}
-                    checked={side === value}
-                    onChange={() => {
-                      setSide(value);
-                      triggerPhoto(value);
-                    }}
-                  />
-                  {label}
-                </label>
-              ))}
-            </div>
-          </fieldset>
 
           {guests.map((guest) => (
             <fieldset key={guest.guestId} className="form-field">

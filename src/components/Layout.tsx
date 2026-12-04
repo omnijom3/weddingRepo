@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import FloralBorder from './FloralBorder';
+import { VALIDATION_MODE } from '../lib/featureFlags';
 import { useRememberedHouseholdCode } from '../lib/households';
 
 const navItems = [
@@ -17,6 +18,11 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="site">
       <FloralBorder />
+      {VALIDATION_MODE && (
+        <div className="validation-banner" role="status">
+          Validation mode — changes are not saved
+        </div>
+      )}
       <nav className="site-nav">
         <div className="site-nav-inner">
           <Link to="/" className="site-brand">

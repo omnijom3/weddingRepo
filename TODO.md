@@ -4,11 +4,12 @@ Status as of 2026-11-28. Branch: `main`.
 
 ## Blocking: guest list
 
-- [ ] Create `guests.csv` in the project root (copy `guests.example.csv`, replace with real households).
-- [ ] Check `household_id` values are unique and will not change once invites are generated.
-- [ ] Run the invite generator: `npx tsx scripts/generate-invites.ts` (base URL is now hardcoded to `https://rosieandjoewedding.com` in the script).
-- [ ] Check `invites/invites.csv` and print or send the QR codes/links.
-- [ ] Keep `invites/codes.json` safe. Losing it changes every printed link.
+- [x] Create `guests.csv` in the project root (copy `guests.example.csv`, replace with real households).
+- [x] Check `household_id` values are unique and will not change once invites are generated.
+- [x] Run the invite generator fresh on 2026-12-04: `npx tsx scripts/generate-invites.ts --fresh` (base URL is hardcoded to `https://rosieandjoewedding.com`).
+- [x] Check `invites/invites.csv`, `invites/qr/` and `invites/qr-sheets.html`.
+- [ ] Print and scan the QR sheets before sending/attaching them (see the QR verification section below).
+- [x] Keep `invites/codes.json` safe. Losing it changes every printed link.
 
 **Heads up:** the plus-one column is optional. Add `has_plus_one` (or `has plus one`) to the CSV header if you want plus-ones. Any value other than empty or `false` enables one.
 
@@ -18,7 +19,7 @@ Status as of 2026-11-28. Branch: `main`.
 - [x] Regenerate `amplify_outputs.json` by deploying the backend (sandbox deploy on 2026-11-28 applied the `admins`/`seeder` groups and admin-only sign-up).
 - [x] Create the admin Cognito user (in the `admins` group): `omnijom@gmail.com`.
 - [x] Create the seeder Cognito user (in the `seeder` group): `josephomeara@hotmail.com`.
-- [ ] Run the seed: `SEEDER_EMAIL=... SEEDER_PASSWORD=... GUESTS_CSV=guests.csv npx tsx scripts/seed-households.ts`
+- [ ] Run the seed: `SEEDER_EMAIL=... SEEDER_PASSWORD=... GUESTS_CSV=guests.csv npx tsx scripts/seed-households.ts`. **All household codes changed on 2026-12-04**, so if the backend was already seeded, clear the old `Household` rows first to avoid duplicates under the old codes.
 - [ ] Test admin login, household list, RSVP view and CSV export against the real backend.
 - [ ] Test the guest flow end to end on a real invite link: intro, envelope, RSVP, progress steps.
 
@@ -58,16 +59,33 @@ Requested: the base homepage should require access, so guests only get in via th
 ## Code state
 
 - [ ] **Uncommitted work:** the Replay intro button (`src/pages/Home.tsx`, `src/pages/Invite.tsx`, `src/pages/Invite.test.tsx`), the dev-only `/i/demo` replay (`src/pages/Invite.tsx`), the name whitespace cleanup (`scripts/generate-invites.ts` and its test), and the homepage access gate (`src/components/AccessGate.tsx`, `src/components/RequireInvite.tsx`, `src/App.tsx`, `src/components/Layout.tsx`, `src/lib/households.ts`, plus new tests). Commit once checked.
-- [ ] Browser-check the photo pass on `/rsvp` for Rosie, Joe and Both.
+- [x] Browser-check the photo pass on `/rsvp` for Rosie, Joe and Both. (Photo pass removed on request.)
 - [ ] Browser-check the Replay intro button on a real invite.
 - [ ] Check the Travel and FAQ pages with the cream panel, including narrow mobile widths.
-- [ ] Confirm the photo behaviour: Rosie/Joe picks show their own photo, and submit shows the chosen side's photo. Meal changes no longer show a photo.
+- [x] Photo pass removed from the RSVP form; side is still stored from the household for reporting.
+
+## New features (2026-11-30)
+
+- [x] Add-to-calendar `.ics` download and countdown on the home invitation card.
+- [x] Notification sign-ups dedupe on email (case-insensitive); phone-only sign-ups are not deduped.
+- [x] Admin dashboard totals (attending, declined, awaiting, plus-ones, dietary, meals).
+- [x] Admin household search and filters, plus a resend-invite action (mailto when an email is known, otherwise copy link).
+- [x] RSVP writes are locked in production while `VITE_RSVP_ENABLED` is off, with a short client-side cooldown.
+- [ ] Deploy the updated `NotificationSignup` schema (`signupKey` identifier + guest `get` permission) before go-live.
+
+## Feature: QR verification (2026-12-04)
+
+- [x] Regenerate all invite codes fresh and regenerate the QR PNG/SVG files.
+- [x] Add `invites/qr-sheets.html`: A4 pages, max 15 QR codes per page, labelled by `household_id`.
+- [x] Add `VITE_VALIDATION_MODE`: no progress tracking, no RSVP/plus-one/notification writes, no persisted invite state, no intro.
+- [ ] Set `VITE_VALIDATION_MODE=true` in Amplify and redeploy for validation.
+- [ ] Print the QR sheets and scan each one; confirm the validation banner shows the matching household and nothing is written.
+- [ ] Unset `VITE_VALIDATION_MODE` and redeploy after verification.
 
 ## Test suite
 
-- [ ] `npx vitest run` hangs after all tests pass. Each file passes alone, and groups pass together. Find the handle or timer that keeps the process alive.
-- [ ] The `scripts/generate-invites.test.ts` whitespace case has not run under vitest (it also hangs). It was checked directly with tsx.
-- [ ] Re-run typecheck, eslint and prettier before committing.
+- [x] `npx vitest run` hang fixed: `assignCodes` test used a code generator that always returned the same value, causing an infinite loop. Suite now exits cleanly (14 files / 58 tests, including validation-mode and QR-sheet coverage).
+- [x] Re-run typecheck, eslint and prettier before committing (2026-12-04).
 
 ## Security and privacy
 

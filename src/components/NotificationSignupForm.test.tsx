@@ -5,8 +5,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { rememberHouseholdCode } from '../lib/households';
 import NotificationSignupForm from './NotificationSignupForm';
 
-const { householdGet, notificationCreate } = vi.hoisted(() => ({
+const { householdGet, notificationGet, notificationCreate } = vi.hoisted(() => ({
   householdGet: vi.fn(),
+  notificationGet: vi.fn(),
   notificationCreate: vi.fn(),
 }));
 
@@ -14,7 +15,7 @@ vi.mock('../lib/amplifyClient', () => ({
   client: {
     models: {
       Household: { get: householdGet },
-      NotificationSignup: { create: notificationCreate },
+      NotificationSignup: { get: notificationGet, create: notificationCreate },
     },
   },
 }));
@@ -41,6 +42,7 @@ describe('NotificationSignupForm', () => {
       },
       errors: undefined,
     });
+    notificationGet.mockReset().mockResolvedValue({ data: null, errors: undefined });
     notificationCreate.mockReset().mockResolvedValue({ data: {}, errors: undefined });
   });
 
@@ -71,6 +73,24 @@ describe('NotificationSignupForm', () => {
         email: undefined,
       }),
     );
+    expect(await screen.findByText(/thank you/i)).toBeInTheDocument();
+  });
+
+  it('does not create a duplicate when the email is already registered', async () => {
+    notificationGet.mockResolvedValue({
+      data: { signupKey: 'email:a@example.com' },
+      errors: undefined,
+    });
+    const user = userEvent.setup();
+    renderForm();
+
+    await user.type(screen.getByLabelText(/email/i), 'A@Example.com');
+    await user.click(screen.getByRole('button', { name: /notify me/i }));
+
+    await waitFor(() =>
+      expect(notificationGet).toHaveBeenCalledWith({ signupKey: 'email:a@example.com' }),
+    );
+    expect(notificationCreate).not.toHaveBeenCalled();
     expect(await screen.findByText(/thank you/i)).toBeInTheDocument();
   });
 });

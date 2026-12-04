@@ -48,13 +48,13 @@ export default function Travel() {
             <strong>Tankardstown House:</strong> Located 10 mins away for additional luxury rooms.
           </li>
           <li>
-            <strong>Local B&Bs:</strong> Several cozy guest houses available around Slane village.
+            <strong>Local B&Bs:</strong> Several cosy guest houses available around Slane village.
           </li>
         </ul>
       </section>
 
       <section className="section">
-        <h2 className="section-heading">Busses & Transport</h2>
+        <h2 className="section-heading">Buses & Transport</h2>
         <p>
           Bus Eireann routes connect Slane directly to Dublin and Drogheda. Taxi services are
           available, but we recommend booking local taxis in advance for late-night returns!

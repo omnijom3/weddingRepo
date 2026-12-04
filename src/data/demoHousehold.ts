@@ -2,7 +2,7 @@ import type { Household } from '../lib/households';
 
 export const demoHousehold: Household = {
   householdCode: 'demo',
-  greetingName: 'The Demo Family',
+  greetingName: 'Demo Family',
   side: 'both',
   plusOneAllowed: true,
   guests: [

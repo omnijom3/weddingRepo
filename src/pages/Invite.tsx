@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import CinematicIntro from '../components/CinematicIntro';
 import PageHeader from '../components/PageHeader';
 import { introLines } from '../data/intro';
+import { VALIDATION_MODE } from '../lib/featureFlags';
 import { prefersReducedMotion } from '../lib/motion';
 import {
   findHousehold,
@@ -52,7 +53,7 @@ export default function Invite() {
   }, [code]);
 
   const markIntroDone = useCallback(() => {
-    sessionStorage.setItem(introSeenKey(code), 'true');
+    if (!VALIDATION_MODE) sessionStorage.setItem(introSeenKey(code), 'true');
     setIntroDone(true);
     void recordProgress(code, 'intro-complete');
   }, [code]);
@@ -60,6 +61,11 @@ export default function Invite() {
   const replayIntro = useCallback(() => setIntroDone(false), []);
 
   useEffect(() => {
+    if (VALIDATION_MODE) {
+      setIntroDone(true);
+      return;
+    }
+
     const replayForDemo = import.meta.env.DEV && code === 'demo';
     if ((!replayForDemo && sessionStorage.getItem(introSeenKey(code))) || prefersReducedMotion()) {
       setIntroDone(true);
@@ -71,6 +77,12 @@ export default function Invite() {
   if (state.status === 'found') {
     return (
       <>
+        {VALIDATION_MODE && (
+          <div className="validation-banner validation-banner--invite" role="status">
+            Validation mode · <strong>{state.household.householdCode}</strong> ·{' '}
+            {state.household.greetingName}
+          </div>
+        )}
         {!introDone && (
           <CinematicIntro lines={introLines(state.household.greetingName)} onDone={markIntroDone} />
         )}

@@ -92,10 +92,10 @@ The parser stops at the first bad row and reports its row number. Fix rows one a
 **Generate invites**
 
 ```
-INVITE_BASE_URL=https://<your-domain> npx tsx scripts/generate-invites.ts
+npx tsx scripts/generate-invites.ts
 ```
 
-Writes `invites/codes.json` (code per household), `invites/invites.csv` and `invites/qr/` (PNG and SVG). Existing codes are kept, so re-running is safe. Back up `invites/codes.json`.
+Writes `invites/codes.json` (code per household), `invites/invites.csv`, `invites/qr/` (PNG and SVG) and `invites/qr-sheets.html` (A4, 3x5 grid, 15 codes per page, labelled by `household_id`). Existing codes are kept, so re-running is safe. Add `--fresh` to generate all-new codes; this backs up the old `codes.json` and clears stale QR files, and requires reseeding the backend. Back up `invites/codes.json`.
 
 **Seed the backend**
 
@@ -113,6 +113,7 @@ Upserts each household. Needs `amplify_outputs.json` (see deployment).
 - Amplify Hosting builds from `amplify.yml`: it deploys the backend with `ampx pipeline-deploy` and builds the frontend with `npm run build`.
 - The custom domain is set up in Amplify and Route 53.
 - `VITE_RSVP_ENABLED` is an Amplify environment variable. Leave it unset until the RSVP opens, then set it to `true` and redeploy.
+- `VITE_VALIDATION_MODE=true` is a build-time flag for safe QR verification. It skips progress tracking, refuses RSVP/plus-one/notification writes, keeps the remembered household code in memory only and skips the intro. Set it in Amplify for the validation deploy, then unset it and redeploy afterwards.
 - The admin and seeder users are created in the Cognito user pool that Amplify creates. A user created with a temporary password must set a permanent one before signing in. The admin page does not currently handle this step (see known issues).
 
 ## Testing and checks
@@ -138,11 +139,12 @@ npx vitest run <file>
 ## Next steps
 
 1. **Add the real guest list.** Copy `guests.example.csv` to `guests.csv`, replace the placeholder rows, and fix the malformed rows. Check the spellings against the invitation.
-2. Run the invite generator and check `invites/invites.csv` and the QR codes.
+2. Run the invite generator and check `invites/invites.csv`, `invites/qr/` and `invites/qr-sheets.html`.
 3. Create the admin and seeder users in Cognito, and set their permanent passwords.
 4. Run the seed, then check the admin page, the household list and the CSV exports.
-5. Test a real invite link end to end: intro, envelope, RSVP and the progress steps.
-6. Update the FAQ plus-one answer.
-7. Keep `/rsvp` behind the flag until the RSVP opens. Set `VITE_RSVP_ENABLED=true` in Amplify then.
-8. Decide how notification emails will be sent (for example SES) and who owns them.
-9. Work through the security and cleanup items above before go-live.
+5. Deploy with `VITE_VALIDATION_MODE=true`, print/scan the QR sheets and confirm each code opens the matching household without writing any data. Then redeploy with validation off.
+6. Test a real invite link end to end: intro, envelope, RSVP and the progress steps.
+7. Update the FAQ plus-one answer.
+8. Keep `/rsvp` behind the flag until the RSVP opens. Set `VITE_RSVP_ENABLED=true` in Amplify then.
+9. Decide how notification emails will be sent (for example SES) and who owns them.
+10. Work through the security and cleanup items above before go-live.

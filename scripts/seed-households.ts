@@ -10,7 +10,9 @@ const GUESTS_CSV = process.env.GUESTS_CSV ?? 'path/to/guests.csv';
 const OUTPUTS_FILE = process.env.AMPLIFY_OUTPUTS ?? 'amplify_outputs.json';
 
 function toGuests(row: GuestRow) {
-  return row.guests.map((name, index) => ({ id: `${row.householdId}-${index + 1}`, name }));
+  return row.guests.map((name, index) =>
+    JSON.stringify({ id: `${row.householdId}-${index + 1}`, name }),
+  );
 }
 
 async function main() {
