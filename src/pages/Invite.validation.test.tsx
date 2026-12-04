@@ -29,9 +29,9 @@ const household = {
   guests: [{ id: 'g1', name: 'Jane Doe' }],
 };
 
-function renderInvite() {
+function renderInvite(code = 'abc123') {
   return render(
-    <MemoryRouter initialEntries={['/i/abc123']}>
+    <MemoryRouter initialEntries={[`/i/${code}`]}>
       <Routes>
         <Route path="/i/:code" element={<Invite />} />
       </Routes>
@@ -61,5 +61,13 @@ describe('Invite validation mode', () => {
     expect(sessionStorage.getItem('household-code')).toBeNull();
     expect(progressGet).not.toHaveBeenCalled();
     expect(progressCreate).not.toHaveBeenCalled();
+  });
+
+  it('shows the intro and keeps the demo session for the full flow', async () => {
+    renderInvite('demo');
+
+    expect(await screen.findByText(/Demo mode/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /skip intro/i })).toBeInTheDocument();
+    expect(sessionStorage.getItem('household-code')).toBe('demo');
   });
 });

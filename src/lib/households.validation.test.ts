@@ -85,4 +85,32 @@ describe('validation mode', () => {
     expect(notificationGet).not.toHaveBeenCalled();
     expect(notificationCreate).not.toHaveBeenCalled();
   });
+
+  it('stores the demo code in sessionStorage so the full flow survives navigation', () => {
+    rememberHouseholdCode('demo');
+
+    expect(rememberedHouseholdCode()).toBe('demo');
+    expect(sessionStorage.getItem('household-code')).toBe('demo');
+  });
+
+  it('lets the demo household bypass validation checks', async () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, String(value)),
+      removeItem: (key: string) => store.delete(key),
+      clear: () => store.clear(),
+    });
+
+    await expect(recordProgress('demo', 'invite-opened')).resolves.toBeUndefined();
+    await expect(saveRsvps('demo', 'both', [])).resolves.toBeUndefined();
+    await expect(addPlusOneToHousehold('demo', [], 'Alex')).resolves.toEqual([
+      { id: 'demo-plus-one', name: 'Alex' },
+    ]);
+    await expect(
+      saveNotificationSignup({ householdCode: 'demo', email: 'demo@example.com' }),
+    ).resolves.toBeUndefined();
+
+    vi.unstubAllGlobals();
+  });
 });

@@ -113,7 +113,7 @@ Upserts each household. Needs `amplify_outputs.json` (see deployment).
 - Amplify Hosting builds from `amplify.yml`: it deploys the backend with `ampx pipeline-deploy` and builds the frontend with `npm run build`.
 - The custom domain is set up in Amplify and Route 53.
 - `VITE_RSVP_ENABLED` is forced to `true` in `amplify.yml` now that the RSVP is live. To close it again, set it to `false` there and redeploy.
-- `VITE_VALIDATION_MODE=true` is a build-time flag for safe QR verification. It skips progress tracking, refuses RSVP/plus-one/notification writes, keeps the remembered household code in memory only and skips the intro. Set it in Amplify for the validation deploy, then unset it and redeploy afterwards.
+- `VITE_VALIDATION_MODE=true` is a build-time flag for safe QR verification. It skips progress tracking, refuses RSVP/plus-one/notification writes, keeps the remembered household code in memory only and skips the intro. The `demo` household (`/i/demo`) bypasses validation for full-flow testing and needs a matching `Household` row in the backend. Set it in Amplify for the validation deploy, then unset it and redeploy afterwards.
 - The admin and seeder users are created in the Cognito user pool that Amplify creates. A user created with a temporary password must set a permanent one before signing in. The admin page does not currently handle this step (see known issues).
 
 ## Testing and checks
