@@ -215,12 +215,22 @@
   z-index: 3;
 }
 
+.envelope--open {
+  height: auto;
+  min-height: 300px;
+}
+
 .envelope--open .envelope-flap {
   transform: rotateX(180deg);
 }
 
 .envelope--open .envelope-ribbon {
   opacity: 0;
+}
+
+.envelope--open .invite-card {
+  position: relative;
+  top: 0;
 }
 
 .envelope-bow-button {
