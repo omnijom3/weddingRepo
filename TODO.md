@@ -59,7 +59,7 @@ Requested: the base homepage should require access, so guests only get in via th
 
 ## Code state
 
-- [ ] **Uncommitted work:** the Replay intro button (`src/pages/Home.tsx`, `src/pages/Invite.tsx`, `src/pages/Invite.test.tsx`), the dev-only `/i/demo` replay (`src/pages/Invite.tsx`), the name whitespace cleanup (`scripts/generate-invites.ts` and its test), and the homepage access gate (`src/components/AccessGate.tsx`, `src/components/RequireInvite.tsx`, `src/App.tsx`, `src/components/Layout.tsx`, `src/lib/households.ts`, plus new tests). Commit once checked.
+- [x] Replay intro button (`src/pages/Home.tsx`, `src/pages/Invite.tsx`, `src/pages/Invite.test.tsx`), the name whitespace cleanup (`scripts/generate-invites.ts` and its test), and the homepage access gate (`src/components/AccessGate.tsx`, `src/components/RequireInvite.tsx`, `src/App.tsx`, `src/components/Layout.tsx`, `src/lib/households.ts`, plus new tests).
 - [x] Browser-check the photo pass on `/rsvp` for Rosie, Joe and Both. (Photo pass removed on request.)
 - [ ] Browser-check the Replay intro button on a real invite.
 - [ ] Check the Travel and FAQ pages with the cream panel, including narrow mobile widths.
@@ -79,7 +79,6 @@ Requested: the base homepage should require access, so guests only get in via th
 - [x] Regenerate all invite codes fresh and regenerate the QR PNG/SVG files.
 - [x] Add `invites/qr-sheets.html`: A4 pages, max 15 QR codes per page, labelled by `household_id`.
 - [x] Add `VITE_VALIDATION_MODE`: no progress tracking, no RSVP/plus-one/notification writes, no persisted invite state, no intro.
-- [x] Add a prod `demo` household at `/i/demo` that bypasses validation for full-flow testing.
 - [x] Set `VITE_VALIDATION_MODE=true` in Amplify and redeploy for validation.
 - [ ] Print the QR sheets and scan each one; confirm the validation banner shows the matching household and nothing is written.
 - [x] Unset `VITE_VALIDATION_MODE` and redeploy after demo/QR testing to open the RSVP to all guests.
@@ -98,7 +97,7 @@ Requested: the base homepage should require access, so guests only get in via th
 ## Cleanup
 
 - [ ] Decide whether to remove the partial Python install (`C:\Python312`) and the stray `~umpy` folder under `AppData\Roaming\Python\Python312\site-packages`. Not needed for the site.
-- [ ] Remove `demo` branch-only behaviour if it is not wanted in production (`src/lib/households.ts` and `src/data/demoHousehold.ts` are dev-only).
+- [x] Remove the demo endpoint and demo-only behaviour (`src/lib/households.ts`, `src/pages/Invite.tsx`, `src/components/Layout.tsx`, `src/data/demoHousehold.ts`).
 
 ## Done (for reference)
 

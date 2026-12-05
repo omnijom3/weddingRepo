@@ -55,8 +55,6 @@ export type RsvpAnswer = {
   dietaryNotes: string;
 };
 
-export const DEMO_HOUSEHOLD_CODE = 'demo';
-const DEMO_RSVPS_KEY = 'demo-rsvps';
 const REMEMBERED_CODE_KEY = 'household-code';
 const INVITE_CODE_CHANGED_EVENT = 'invite-code-changed';
 const RSVP_COOLDOWN_MS = 10_000;
@@ -68,28 +66,17 @@ function rsvpCooldownKey(householdCode: string): string {
   return `rsvp-saved-at:${householdCode}`;
 }
 
-function isDemoHousehold(householdCode: string): boolean {
-  return householdCode === DEMO_HOUSEHOLD_CODE;
-}
-
-function isValidationLocked(householdCode: string): boolean {
-  return VALIDATION_MODE && !isDemoHousehold(householdCode);
-}
-
 export function rememberHouseholdCode(code: string): void {
-  if (VALIDATION_MODE && !isDemoHousehold(code)) {
+  if (VALIDATION_MODE) {
     inMemoryHouseholdCode = code;
-    sessionStorage.removeItem(REMEMBERED_CODE_KEY);
   } else {
-    inMemoryHouseholdCode = null;
     sessionStorage.setItem(REMEMBERED_CODE_KEY, code);
   }
   window.dispatchEvent(new Event(INVITE_CODE_CHANGED_EVENT));
 }
 
 export function rememberedHouseholdCode(): string | null {
-  if (!VALIDATION_MODE) return sessionStorage.getItem(REMEMBERED_CODE_KEY);
-  return inMemoryHouseholdCode ?? sessionStorage.getItem(REMEMBERED_CODE_KEY);
+  return VALIDATION_MODE ? inMemoryHouseholdCode : sessionStorage.getItem(REMEMBERED_CODE_KEY);
 }
 
 export function useRememberedHouseholdCode(): string | null {
@@ -105,11 +92,6 @@ export function useRememberedHouseholdCode(): string | null {
 }
 
 export async function findHousehold(code: string): Promise<Household | null> {
-  if (import.meta.env.DEV && code === DEMO_HOUSEHOLD_CODE) {
-    const { demoHousehold } = await import('../data/demoHousehold');
-    return demoHousehold;
-  }
-
   const { data, errors } = await client.models.Household.get({ householdCode: code });
   if (errors?.length) throw new Error(errors[0].message);
   if (!data) return null;
@@ -128,7 +110,7 @@ export async function saveRsvps(
   side: Side,
   answers: RsvpAnswer[],
 ): Promise<void> {
-  if (isValidationLocked(householdCode)) {
+  if (VALIDATION_MODE) {
     throw new Error(VALIDATION_ERROR);
   }
 
@@ -140,19 +122,6 @@ export async function saveRsvps(
   const lastSaved = Number(sessionStorage.getItem(rsvpCooldownKey(householdCode)) ?? 0);
   if (now - lastSaved < RSVP_COOLDOWN_MS) {
     throw new Error('Please wait a few seconds before submitting again.');
-  }
-
-  if (import.meta.env.DEV && householdCode === DEMO_HOUSEHOLD_CODE) {
-    const stored = JSON.parse(localStorage.getItem(DEMO_RSVPS_KEY) ?? '{}') as Record<
-      string,
-      RsvpAnswer & { side: Side }
-    >;
-    for (const answer of answers) {
-      stored[answer.guestId] = { ...answer, side };
-    }
-    localStorage.setItem(DEMO_RSVPS_KEY, JSON.stringify(stored));
-    sessionStorage.setItem(rsvpCooldownKey(householdCode), String(now));
-    return;
   }
 
   for (const answer of answers) {
@@ -174,13 +143,12 @@ export async function addPlusOneToHousehold(
   guests: Guest[],
   plusOneName: string,
 ): Promise<Guest[]> {
-  if (isValidationLocked(householdCode)) {
+  if (VALIDATION_MODE) {
     throw new Error(VALIDATION_ERROR);
   }
 
   const plusOne = { id: `${householdCode}-plus-one`, name: plusOneName };
   const updated = [...guests.filter((guest) => guest.id !== plusOne.id), plusOne];
-  if (import.meta.env.DEV && householdCode === DEMO_HOUSEHOLD_CODE) return updated;
 
   const result = await client.models.Household.update({
     householdCode,
@@ -205,11 +173,9 @@ function notificationSignupKey(signup: NotificationSignup): string {
 }
 
 export async function saveNotificationSignup(signup: NotificationSignup): Promise<void> {
-  if (isValidationLocked(signup.householdCode)) {
+  if (VALIDATION_MODE) {
     throw new Error(VALIDATION_ERROR);
   }
-
-  if (import.meta.env.DEV && signup.householdCode === DEMO_HOUSEHOLD_CODE) return;
 
   const signupKey = notificationSignupKey(signup);
   const existing = await client.models.NotificationSignup.get({ signupKey });
@@ -227,8 +193,7 @@ export async function saveNotificationSignup(signup: NotificationSignup): Promis
 }
 
 export async function recordProgress(householdCode: string, step: ProgressStep): Promise<void> {
-  if (isValidationLocked(householdCode)) return;
-  if (import.meta.env.DEV && householdCode === DEMO_HOUSEHOLD_CODE) return;
+  if (VALIDATION_MODE) return;
 
   try {
     const key = { householdCode, step };

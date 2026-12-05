@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import FloralBorder from './FloralBorder';
 import { VALIDATION_MODE } from '../lib/featureFlags';
-import { DEMO_HOUSEHOLD_CODE, useRememberedHouseholdCode } from '../lib/households';
+import { useRememberedHouseholdCode } from '../lib/households';
 
 const navItems = [
   { to: '/', label: 'Home', end: true },
@@ -20,9 +20,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <FloralBorder />
       {VALIDATION_MODE && (
         <div className="validation-banner" role="status">
-          {code === DEMO_HOUSEHOLD_CODE
-            ? 'Demo mode — full flow enabled'
-            : 'Validation mode — changes are not saved'}
+          Validation mode — changes are not saved
         </div>
       )}
       <nav className="site-nav">

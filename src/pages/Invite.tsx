@@ -6,7 +6,6 @@ import { introLines } from '../data/intro';
 import { VALIDATION_MODE } from '../lib/featureFlags';
 import { prefersReducedMotion } from '../lib/motion';
 import {
-  DEMO_HOUSEHOLD_CODE,
   findHousehold,
   recordProgress,
   rememberHouseholdCode,
@@ -26,7 +25,6 @@ function introSeenKey(code: string) {
 
 export default function Invite() {
   const { code = '' } = useParams();
-  const demoFullFlow = code === DEMO_HOUSEHOLD_CODE;
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [introDone, setIntroDone] = useState(false);
 
@@ -55,24 +53,23 @@ export default function Invite() {
   }, [code]);
 
   const markIntroDone = useCallback(() => {
-    if (!VALIDATION_MODE || demoFullFlow) sessionStorage.setItem(introSeenKey(code), 'true');
+    if (!VALIDATION_MODE) sessionStorage.setItem(introSeenKey(code), 'true');
     setIntroDone(true);
     void recordProgress(code, 'intro-complete');
-  }, [code, demoFullFlow]);
+  }, [code]);
 
   const replayIntro = useCallback(() => setIntroDone(false), []);
 
   useEffect(() => {
-    if (VALIDATION_MODE && !demoFullFlow) {
+    if (VALIDATION_MODE) {
       setIntroDone(true);
       return;
     }
 
-    const replayForDemo = demoFullFlow;
-    if ((!replayForDemo && sessionStorage.getItem(introSeenKey(code))) || prefersReducedMotion()) {
+    if (sessionStorage.getItem(introSeenKey(code)) || prefersReducedMotion()) {
       setIntroDone(true);
     }
-  }, [code, demoFullFlow]);
+  }, [code]);
 
   if (state.status === 'loading') return null;
 
@@ -81,17 +78,8 @@ export default function Invite() {
       <>
         {VALIDATION_MODE && (
           <div className="validation-banner validation-banner--invite" role="status">
-            {demoFullFlow ? (
-              <>
-                Demo mode · full flow enabled · <strong>{state.household.householdCode}</strong> ·{' '}
-                {state.household.greetingName}
-              </>
-            ) : (
-              <>
-                Validation mode · <strong>{state.household.householdCode}</strong> ·{' '}
-                {state.household.greetingName}
-              </>
-            )}
+            Validation mode · <strong>{state.household.householdCode}</strong> ·{' '}
+            {state.household.greetingName}
           </div>
         )}
         {!introDone && (
